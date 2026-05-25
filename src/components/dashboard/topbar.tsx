@@ -11,21 +11,48 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
-import { Menu, LogOut } from 'lucide-react'
+import { Menu, LogOut, LayoutDashboard, Film, Megaphone, Globe, Users, CheckCircle, Settings, Target, Briefcase, Shield } from 'lucide-react'
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser'
-import { navItems } from './sidebar'
+import type { NavItem } from './sidebar'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  LayoutDashboard,
+  Film,
+  Megaphone,
+  Globe,
+  Users,
+  CheckCircle,
+  Settings,
+  Target,
+  Briefcase,
+  Shield,
+}
+
+const defaultNavItems: NavItem[] = [
+  { href: '/dashboard', label: 'Resumen', icon: 'LayoutDashboard' },
+  { href: '/dashboard/creatives', label: 'Creativos', icon: 'Film' },
+  { href: '/dashboard/campaigns', label: 'Campañas', icon: 'Megaphone' },
+  { href: '/dashboard/landing-pages', label: 'Landing Pages', icon: 'Globe' },
+  { href: '/dashboard/leads', label: 'Leads', icon: 'Users' },
+  { href: '/dashboard/approvals', label: 'Aprobaciones', icon: 'CheckCircle' },
+  { href: '/dashboard/proposals', label: 'Proposal Factory', icon: 'Briefcase' },
+  { href: '/dashboard/growth-loop', label: 'Growth Loop', icon: 'Target' },
+  { href: '/dashboard/settings', label: 'Configuración', icon: 'Settings' },
+]
+
 interface TopbarProps {
   userEmail?: string
   userAvatar?: string | null
+  navItems?: NavItem[]
 }
 
-export function Topbar({ userEmail, userAvatar }: TopbarProps) {
+export function Topbar({ userEmail, userAvatar, navItems }: TopbarProps) {
   const router = useRouter()
   const pathname = usePathname()
+  const items = navItems ?? defaultNavItems
 
   async function handleSignOut() {
     const supabase = createSupabaseBrowserClient()
@@ -56,10 +83,11 @@ export function Topbar({ userEmail, userAvatar }: TopbarProps) {
               <span className="font-semibold text-lg">TorqueLoop</span>
             </div>
             <nav className="flex-1 space-y-1 px-3 py-4">
-              {navItems.map((item) => {
+              {items.map((item) => {
                 const isActive = item.href === '/dashboard'
                   ? pathname === '/dashboard'
                   : pathname.startsWith(item.href)
+                const Icon = iconMap[item.icon]
                 return (
                   <Link
                     key={item.href}
@@ -71,7 +99,7 @@ export function Topbar({ userEmail, userAvatar }: TopbarProps) {
                         : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                     )}
                   >
-                    <item.icon className="h-5 w-5" />
+                    {Icon && <Icon className="h-5 w-5" />}
                     {item.label}
                   </Link>
                 )
