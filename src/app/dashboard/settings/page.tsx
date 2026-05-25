@@ -1,13 +1,11 @@
 import { getUser } from '@/lib/auth'
 import { redirect } from 'next/navigation'
+import { requirePermission } from '@/lib/rbac/route-guard'
 import SettingsClient from './SettingsClient'
 
 export default async function SettingsPage() {
+  const access = await requirePermission('manage_settings')
   const user = await getUser()
 
-  if (!user) {
-    redirect('/login')
-  }
-
-  return <SettingsClient userEmail={user.email} />
+  return <SettingsClient userEmail={user?.email} />
 }
